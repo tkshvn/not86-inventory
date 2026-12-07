@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "not86-inventory-v2";
+const CACHE_NAME = "not86-inventory-v3";
 
 const FILES_TO_CACHE = [
     "./",
@@ -15,9 +15,7 @@ const FILES_TO_CACHE = [
     "./js/reports.js",
     "./js/dashboard.js",
     "./js/app.js",
-    "./manifest.json",
-    "./assets/icon-192.png",
-    "./assets/icon-512.png"
+    "./manifest.json"
 ];
 
 // INSTALL
