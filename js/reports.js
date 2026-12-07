@@ -1,6 +1,12 @@
 
 function reportsGetSales() {
-    return DB.get("sales") || [];
+    const retail = DB.get("sales") || [];
+    const wholesale = DB.get("wholesaleSales") || [];
+    
+    return [
+        ...retail,
+        ...wholesale
+    ];
 }
 
 function reportsGetExpenses() {
@@ -278,17 +284,29 @@ function reportsDisplayChart(sales) {
     }).join("");
 }
 
+
 function reportsDisplayBestSellers(sales) {
     const brands = {};
     const flavors = {};
 
+    const retailSales = DB.get("sales") || [];
+
+    // BEST-SELLING BRANDS: RETAIL + WHOLESALE
     sales.forEach(order => {
         (order.items || []).forEach(item => {
-            const brand = item.brandName || "Unknown Brand";
-            const flavor = item.flavorName || "Unknown Flavor";
+            const brand = item.brandName || item.brand || item.productName || "Unknown Brand";
             const quantity = Number(item.quantity || 0);
 
             brands[brand] = (brands[brand] || 0) + quantity;
+        });
+    });
+
+    // BEST-SELLING FLAVORS: RETAIL ONLY
+    retailSales.forEach(order => {
+        (order.items || []).forEach(item => {
+            const brand = item.brandName || item.brand || item.productName || "Unknown Brand";
+            const flavor = item.flavorName || item.flavor || item.productName || "Unknown Flavor";
+            const quantity = Number(item.quantity || 0);
 
             const flavorKey = brand + " - " + flavor;
             flavors[flavorKey] = (flavors[flavorKey] || 0) + quantity;
@@ -307,6 +325,7 @@ function reportsDisplayBestSellers(sales) {
     document.getElementById("reportFlavors").innerHTML =
         reportsCreateRanking(flavorList);
 }
+
 
 function reportsCreateRanking(entries) {
     if (!entries.length) return "<p>No sales data available.</p>";

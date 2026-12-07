@@ -52,9 +52,12 @@ function dashboardEscape(value) {
 function renderDashboardPage() {
     const data = DB.getAll();
 
-    const sales = data.sales || [];
-    const expenses = data.expenses || [];
-    const inventory = data.inventory || [];
+    const retailSales = data.sales || [];
+const wholesaleSales = data.wholesaleSales || [];
+const sales = [...retailSales, ...wholesaleSales];
+
+const expenses = data.expenses || [];
+const inventory = data.inventory || [];
 
     const totalSales = sales.reduce(
         (sum, order) => sum + Number(order.total || 0), 0
@@ -112,7 +115,7 @@ function renderDashboardPage() {
     );
 
     const bestBrands = dashboardGetBestSellers(sales, "brand");
-    const bestFlavors = dashboardGetBestSellers(sales, "flavor");
+    const bestFlavors = dashboardGetBestSellers(retailSales, "flavor");
 
     const recentSales = [...sales]
         .sort((a, b) =>
@@ -242,19 +245,29 @@ function renderDashboardPage() {
 
 function dashboardGetBestSellers(sales, type) {
     const totals = {};
-
+    
     sales.forEach(order => {
         (order.items || []).forEach(item => {
-            const name = type === "brand"
-                ? (item.brandName || item.brand || "Unknown")
-                : (item.flavorName || item.flavor || "Unknown");
-
+            const name = type === "brand" ?
+                (
+                    item.brandName ||
+                    item.brand ||
+                    item.productName ||
+                    "Unknown"
+                ) :
+                (
+                    item.flavorName ||
+                    item.flavor ||
+                    item.productName ||
+                    "Unknown"
+                );
+            
             const quantity = Number(item.quantity || 0);
-
+            
             totals[name] = (totals[name] || 0) + quantity;
         });
     });
-
+    
     return Object.entries(totals)
         .map(([name, quantity]) => ({ name, quantity }))
         .sort((a, b) => b.quantity - a.quantity)

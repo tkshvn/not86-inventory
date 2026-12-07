@@ -1,6 +1,12 @@
 
 function customersGetSales() {
-    return DB.get("sales") || [];
+    const retail = DB.get("sales") || [];
+    const wholesale = DB.get("wholesaleSales") || [];
+
+    return [
+        ...retail,
+        ...wholesale
+    ];
 }
 
 function customersEscape(value) {
@@ -254,20 +260,31 @@ function customersViewDetails(encodedName) {
 }
 
 function customersEditPayment(orderId) {
-    const sales = customersGetSales();
-
-    const order = sales.find(item =>
+    const retailSales = DB.get("sales") || [];
+    const wholesaleSales = DB.get("wholesaleSales") || [];
+    
+    let order = retailSales.find(item =>
         String(item.id) === String(orderId)
     );
-
+    
+    let sourceKey = "sales";
+    
+    if (!order) {
+        order = wholesaleSales.find(item =>
+            String(item.id) === String(orderId)
+        );
+        
+        sourceKey = "wholesaleSales";
+    }
+    
     if (!order) {
         alert("Order not found.");
         return;
     }
-
+    
     const total = Number(order.total || 0);
     const currentPaid = Number(order.amountPaid || 0);
-
+    
     const newAmount = prompt(
         "EDIT AMOUNT PAID\n\n" +
         "Order: " + (order.orderNumber || order.id) +
@@ -276,45 +293,46 @@ function customersEditPayment(orderId) {
         "\nRemaining Balance: " + customersMoney(total - currentPaid) +
         "\n\nEnter the new total amount paid:"
     );
-
+    
     if (newAmount === null) return;
-
+    
     const amount = Number(newAmount);
-
+    
     if (!Number.isFinite(amount) || amount < 0) {
         alert("Please enter a valid payment amount.");
         return;
     }
-
+    
     if (amount > total) {
         alert("Amount paid cannot be higher than the order total.");
         return;
     }
-
+    
     const confirmed = confirm(
         "Save payment changes?\n\n" +
         "New Amount Paid: " + customersMoney(amount) +
         "\nNew Balance: " + customersMoney(total - amount)
     );
-
+    
     if (!confirmed) return;
-
+    
     order.amountPaid = amount;
     order.balance = total - amount;
-
-    order.paymentStatus = amount <= 0
-        ? "Unpaid"
-        : amount >= total
-            ? "Paid"
-            : "Partial";
-
-    DB.set("sales", sales);
-
+    
+    order.paymentStatus = amount <= 0 ?
+        "Unpaid" :
+        amount >= total ?
+        "Paid" :
+        "Partial";
+    
+    DB.set(sourceKey, sourceKey === "sales" ?
+        retailSales :
+        wholesaleSales
+    );
+    
     alert("Payment updated successfully!");
-
+    
     customersDisplayStats();
     customersDisplayList();
     customersViewDetails(encodeURIComponent(order.customerName));
 }
-
-console.log("NOT 86 Customers module loaded successfully.");
