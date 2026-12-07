@@ -2097,3 +2097,102 @@ button {
         font-size: 11px;
     }
 }
+
+/* =========================
+   NEW ORDER - RETAIL / WHOLESALE TABS
+========================= */
+
+.sales-mode-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 7px;
+    margin: 20px 0;
+    background: #171717;
+    border: 1px solid #353535;
+    border-radius: 14px;
+}
+
+.sales-mode-tabs button {
+    width: 100%;
+    min-height: 52px;
+    margin: 0;
+    padding: 13px 10px;
+    background: #242424;
+    color: #aaa;
+    border: 1px solid #3a3a3a;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.sales-mode-tabs button:hover {
+    background: #303030;
+    border-color: #b88d24;
+    color: #fff;
+}
+
+.sales-mode-tabs button.active {
+    background: linear-gradient(135deg, #f0d477, #b88d24);
+    color: #111;
+    border-color: #e4c36a;
+    box-shadow: 0 3px 12px rgba(214, 173, 98, 0.2);
+}
+
+.sales-mode-tabs button:active {
+    transform: scale(0.97);
+}
+
+@media (max-width: 600px) {
+    .sales-mode-tabs {
+        gap: 7px;
+        padding: 6px;
+    }
+
+    .sales-mode-tabs button {
+        min-height: 48px;
+        padding: 11px 5px;
+        font-size: 12px;
+    }
+}
+
+/* FORCE DESIGN - RETAIL / WHOLESALE */
+
+.sales-page .sales-mode-tabs {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+    padding: 8px !important;
+    background: #151515 !important;
+    border: 1px solid #3a3a3a !important;
+    border-radius: 14px !important;
+}
+
+.sales-page .sales-mode-tabs button,
+#salesRetailTab,
+#salesWholesaleTab {
+    display: block !important;
+    width: 100% !important;
+    min-height: 52px !important;
+    padding: 12px 8px !important;
+    margin: 0 !important;
+    background: #252525 !important;
+    color: #cccccc !important;
+    border: 1px solid #444444 !important;
+    border-radius: 10px !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+}
+
+.sales-page .sales-mode-tabs button.active,
+#salesRetailTab.active,
+#salesWholesaleTab.active {
+    background: linear-gradient(135deg, #f5df91, #bd922c) !important;
+    color: #111111 !important;
+    border: 1px solid #f5df91 !important;
+    box-shadow: 0 4px 14px rgba(220, 180, 70, 0.25) !important;
+}
